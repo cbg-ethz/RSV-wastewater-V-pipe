@@ -161,8 +161,12 @@ def main(path_to_vcf, timeline_tsv, path_to_coverage, reference,path_to_output,B
         subtype = "RSV-B"
 
     # Process multiple vcfs and produce data frame
+    tsv_samples_locations = pd.read_csv(timeline_tsv, sep='\t',
+                                        usecols=["submissionId", "date", "location", "primerProtocol", "reference"])
+    valid_samples = set(tsv_samples_locations["submissionId"])
 
-    output_multiple_vcfs = process_multiple_vcfs(path_to_vcf, reference)
+    output_multiple_vcfs = output_multiple_vcfs[output_multiple_vcfs["sample"].isin(valid_samples)]
+    #output_multiple_vcfs = process_multiple_vcfs(path_to_vcf, reference)
     # print(output_multiple_vcfs)
     output_multiple_vcfs['ref_pos'] = output_multiple_vcfs['ref'] + output_multiple_vcfs['pos'].astype(str)
     output_multiple_vcfs['mut'] = output_multiple_vcfs['ref_pos'] + output_multiple_vcfs['alt']
@@ -284,9 +288,9 @@ def main(path_to_vcf, timeline_tsv, path_to_coverage, reference,path_to_output,B
     nt_dataframe = AA_mut_freq.drop(columns="AA_mut")
     nt_dataframe.set_index("mut", inplace=True)
 
-    tsv_samples_locations = pd.read_csv(timeline_tsv, sep='\t',
-                                        usecols=["submissionId", "date", "location", "primerProtocol", "reference"])
-
+    #tsv_samples_locations = pd.read_csv(timeline_tsv, sep='\t',
+    #                                    usecols=["submissionId", "date", "location", "primerProtocol", "reference"])
+#
     nucleotide_mut_freq = nt_dataframe.apply(create_mut_freq_dict, axis=0)
     # print(nucleotide_mut_freq)
     AA_mut_freq_dict = AA_dataframe.apply(create_mut_freq_dict, axis=0)
