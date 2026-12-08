@@ -78,7 +78,6 @@ def load_convert(vcf_path, sample_name, reference):
 
 def process_multiple_vcfs(input_directories, reference):
     vcf_files_multiple = []
-    #print("Entering process_multiple_vcfs function")
     for input_dir in input_directories:
         # get list of VCF files in the input directory
         vcf_files = glob.glob(input_dir, recursive=True)
@@ -164,9 +163,8 @@ def main(path_to_vcf, timeline_tsv, path_to_coverage, reference,path_to_output,B
     tsv_samples_locations = pd.read_csv(timeline_tsv, sep='\t',
                                         usecols=["submissionId", "date", "location", "primerProtocol", "reference"])
     valid_samples = set(tsv_samples_locations["submissionId"])
+    output_multiple_vcfs = process_multiple_vcfs(path_to_vcf, reference)
 
-    output_multiple_vcfs = output_multiple_vcfs[output_multiple_vcfs["sample"].isin(valid_samples)]
-    #output_multiple_vcfs = process_multiple_vcfs(path_to_vcf, reference)
     # print(output_multiple_vcfs)
     output_multiple_vcfs['ref_pos'] = output_multiple_vcfs['ref'] + output_multiple_vcfs['pos'].astype(str)
     output_multiple_vcfs['mut'] = output_multiple_vcfs['ref_pos'] + output_multiple_vcfs['alt']
@@ -180,6 +178,7 @@ def main(path_to_vcf, timeline_tsv, path_to_coverage, reference,path_to_output,B
 
 
     output_multiple_vcfs = output_multiple_vcfs[['sample', 'mut', 'freq_total', 'AA_mut']].drop_duplicates()
+    output_multiple_vcfs = output_multiple_vcfs[output_multiple_vcfs["sample"].isin(valid_samples)]
 
     # Drop deletions and insertions
 
